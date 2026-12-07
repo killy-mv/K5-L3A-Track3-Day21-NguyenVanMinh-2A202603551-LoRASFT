@@ -3,7 +3,7 @@
 **Nhóm:** Nguyễn Văn Minh (cá nhân) · **Lớp:** L3A · **Máy:** NVIDIA GeForce RTX 3050 Ti Laptop GPU (4 GB VRAM, CUDA)
 **Đường:** LogiX · **Model:** `Qwen/Qwen3-0.6B` · **Adapter:** tự train, nhãn `live`
 **Repo:** https://github.com/killy-mv/K5-L3A-Track3-Day21-NguyenVanMinh-2A202603551-LoRASFT
-**Adapter / GGUF:** `adapters/n21-lora/`; `out/n21-f16.gguf`, `out/n21-Q8_0.gguf`, `out/n21-Q4_K_M.gguf` (file nằm local; chưa có link tải HF/Drive).
+**Adapter / GGUF:** [Hugging Face repository](https://huggingface.co/killyyyyyy/lab21-qwen3-0.6b-logix-lora) — adapter tại `adapter/`; GGUF F16 tại `gguf/n21-f16.gguf`, Q8_0 tại `gguf/n21-Q8_0.gguf`, Q4_K_M tại `gguf/n21-Q4_K_M.gguf`.
 **Công cụ AI đã dùng:** ChatGPT (hỗ trợ xử lý lỗi kỹ thuật và rà soát kết quả/tài liệu).
 
 ## 1 · Mask audit
