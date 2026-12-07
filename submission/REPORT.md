@@ -1,34 +1,39 @@
-# LAB 21 · Báo cáo (1 trang)
+# LAB 21 · Báo cáo
 
-Nhóm: [điền tên thành viên] · Máy: [điền: Colab T4 / GPU / Mac / CPU] · Adapter: [điền: live do nhóm train / recorded của GV]
-Đường: [điền: LogiX / tự do: dữ liệu của nhóm, benchmark của nhóm, hay cả hai] · Model: [điền: Qwen3-0.6B hoặc model nhóm chọn]
-Repo: [điền tên repo theo SUBMISSION.md] · Thành viên và đóng góp: xem `TEAM.md`
-Link adapter / GGUF: [điền link HF hoặc Drive] · Công cụ AI đã dùng: [điền, hoặc "không"]
+**Nhóm:** Nguyễn Văn Minh (cá nhân) · **Lớp:** L3A · **Máy:** NVIDIA GeForce RTX 3050 Ti Laptop GPU (4 GB VRAM, CUDA)
+**Đường:** LogiX · **Model:** `Qwen/Qwen3-0.6B` · **Adapter:** tự train, nhãn `live`
+**Repo:** https://github.com/killy-mv/K5-L3A-Track3-Day21-NguyenVanMinh-2A202603551-LoRASFT
+**Adapter / GGUF:** `adapters/n21-lora/`; `out/n21-f16.gguf`, `out/n21-Q8_0.gguf`, `out/n21-Q4_K_M.gguf` (file nằm local; chưa có link tải HF/Drive).
+**Công cụ AI đã dùng:** ChatGPT (hỗ trợ xử lý lỗi kỹ thuật và rà soát kết quả/tài liệu).
 
 ## 1 · Mask audit
-[viết 2–3 câu: phần nào được tính loss, phần nào bị loại, vì sao]
+
+Ở sample A-0002, chế độ decision tính loss trên 37/1,194 token (3.1%), chỉ gồm tool call cuối cùng và token kết thúc. Tool result không mang loss; nếu học cả observation, model có thể học cách bắt chước hoặc tự tạo kết quả môi trường thay vì học quyết định gọi tool. Chế độ all-assistant tính 106 token, còn everything tính cả 1,194 token. Prefix của quyết định cuối khớp prompt inference; khi xét toàn trajectory chỉ 1/4 lượt khớp, vì vậy dữ liệu train được tách thành một row cho mỗi quyết định.
 
 ## 2 · Train
-Config: [điền r, α, target modules, lr, epochs] · rows: [số] · thời gian: [số] phút.
-[viết 1–2 câu: loss nói gì, và vì sao không dùng nó để kết luận]
 
-## 3 · Base vs adapted trên cùng dev task / benchmark item IDs (k = [số])
+**Config:** LoRA r=16, α=32, target all-linear, lr=2e-4, 1 epoch, effective batch=8, max_length=1536 tokens, seed=21; 130 steps. **Data:** pool 1,058 → 782 sau verdict filter → 727 sau dedupe; tạo 1,040 training rows, 1,118,648 tokens, 34,400 supervised tokens (3.08%). **Thời gian:** 5,277.3 giây (88.0 phút), CUDA/BF16. Loss ghi nhận giảm từ 0.6821 (step 5) xuống 0.0045 (step 130); loss phản ánh mức khớp dữ liệu train, không thay thế benchmark hành vi.
 
-| | prompt | pass^k | tokens / solved |
-|---|---|---|---|
-| base (prompt tốt nhất) | [điền mode] | [số] | [số] |
-| adapted | zero | [số] | [số] |
-| regression: contract còn lại | base → adapted | [số] → [số] | |
+## 3 · Base vs adapted trên cùng dev task IDs (20 tasks, k=3)
 
-Kết luận: [viết: train có thắng prompt mạnh nhất không, trên contract nào, đổi lại cái gì]
+| Run | Prompt | Pass@1 | Pass^k | Tokens / task giải được |
+|---|---:|---:|---:|---:|
+| Base (prompt tốt nhất) | few | 0.38 | 0.35 | 10,432 |
+| Adapted | zero | 0.98 | 0.95 | 3,060 |
+
+**Regression check · contract SQL (không train):** pass^k tăng từ 0.10 (base few) lên 0.25 (adapted few). **Kết luận:** trên cùng 20 dev tasks, adapter tăng pass^k của tool contract thêm 0.60 so với prompt few-shot tốt nhất; tokens/task giải được giảm khoảng 70.7%. Kết quả SQL trên slice này không cho thấy suy giảm, nhưng chưa đủ để kết luận khả năng tổng quát.
 
 ## 4 · Export
-| file | MB | pass^k |
-|---|---|---|
-| trước export (HF) | — | [số] |
-| [điền file] | [số] | [số] |
 
-[viết 1–2 câu: export có làm mất gì không? template có nằm trong GGUF không?]
+| Bản chạy | Kích thước | Pass@1 | Pass^k | Format |
+|---|---:|---:|---:|---:|
+| Adapted HF (trước export) | — | 0.9833 | 0.95 | 1.00 |
+| GGUF F16 | 1,198.2 MB | 1.00 | 1.00 | 1.00 |
+| GGUF Q8_0 | 639.4 MB | 1.00 | 1.00 | 1.00 |
+| GGUF Q4_K_M | 396.7 MB | 1.00 | 1.00 | 1.00 |
 
-## 5 · Điều chúng tôi chưa chắc
-[viết: giới hạn của phép đo: số task, k, một seed, máy khác nhau …]
+Ba bản GGUF được benchmark lại trên cùng 20 task IDs với k=3; cả ba đạt pass^k=1.00, không giảm so với HF trên slice này. Chat template được lưu trong GGUF và template kwargs được truyền khi chạy; đối chiếu cho thấy task IDs trùng nhau.
+
+## 5 · Giới hạn phép đo
+
+Benchmark chỉ gồm 20 dev tasks, mỗi task chạy 3 lượt, một seed và một cấu hình train; dữ liệu LogiX là synthetic. Kết quả có thể thay đổi trên task mới, seed khác hoặc phần cứng/runtime khác; vì vậy số liệu chỉ phản ánh slice đã đo, chưa đại diện cho toàn bộ phân phối task.

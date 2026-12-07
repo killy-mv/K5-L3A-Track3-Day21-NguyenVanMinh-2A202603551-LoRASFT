@@ -30,7 +30,7 @@ def merge(adapter_dir: str, out_dir: str, model_id: str = "Qwen/Qwen3-0.6B") -> 
     import torch
     from peft import PeftModel
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    base = AutoModelForCausalLM.from_pretrained(model_id, dtype=torch.float16)
+    base = AutoModelForCausalLM.from_pretrained(model_id, dtype=torch.float16, use_kernels=False)
     model = PeftModel.from_pretrained(base, str(ROOT / adapter_dir)).merge_and_unload()
     out = ROOT / out_dir
     model.save_pretrained(out, safe_serialization=True)
@@ -101,9 +101,9 @@ def quantize(binary: str, src_gguf: Path, qtype: str) -> Path:
 class Server:
     """Context manager: start llama-server on a GGUF, wait until healthy, stop on exit."""
 
-    def __init__(self, binary: str, gguf: Path, port: int = 8090, ctx: int = 32768, gpu_layers: int | None = None):
-        # -np 4 slots share -c: 32768 / 4 = 8192 tokens per slot, enough for a 6-step episode
-        self.cmd = [binary, "-m", str(gguf), "--port", str(port), "--jinja", "-c", str(ctx), "-np", "4",
+    def __init__(self, binary: str, gguf: Path, port: int = 8090, ctx: int = 8192, gpu_layers: int | None = None):
+        # One slot uses the full 8192-token context, matching the prior per-slot context.
+        self.cmd = [binary, "-m", str(gguf), "--port", str(port), "--jinja", "-c", str(ctx), "-np", "1",
                     "--log-disable"]
         if gpu_layers is not None:
             self.cmd += ["-ngl", str(gpu_layers)]

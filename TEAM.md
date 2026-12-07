@@ -1,27 +1,15 @@
 # LAB 21 · Nhóm
 
-Tên nhóm: [điền] · Lớp: [L3A / L3B] · Repo: [điền tên repo theo SUBMISSION.md]
+**Tên nhóm:** Cá nhân · **Lớp:** L3A · **Repo:** K5-L3A-Track3-Day21-NguyenVanMinh-2A202603551-LoRASFT
 
 | STT | Họ và tên | MSSV | Vai trò | Đã nộp link LMS |
 |---|---|---|---|---|
-| 1 | [điền] (trưởng nhóm) | [điền] | [điền] | [có / chưa] |
-| 2 | [điền] | [điền] | [điền] | [có / chưa] |
-| 3 | [điền] | [điền] | [điền] | [có / chưa] |
-
-Nhóm 1 người chỉ cần điền dòng 1. Xoá các dòng không dùng.
+| 1 | Nguyễn Văn Minh (trưởng nhóm) | 2A202603551 | Thực hiện toàn bộ pipeline CP0–CP4 | Cá nhân tự nộp theo yêu cầu |
 
 # Cá nhân
 
-Mỗi thành viên có một mục, đặt tên theo mẫu `## HoVaTen-MSSV` (không dấu).
+## NguyenVanMinh-2A202603551
 
-## NguyenVanA-2201234
-
-- Checkpoint đã làm: [CP1 / CP2 / CP3 / CP4]
-- Đã làm gì: [viết 2–3 câu]
-- Đóng góp: [số]%
-
-## HoVaTen-MSSV
-
-- Checkpoint đã làm: [điền]
-- Đã làm gì: [viết 2–3 câu]
-- Đóng góp: [số]%
+- Checkpoint đã làm: CP0, CP1, CP2, CP3, CP4
+- Đã làm gì: Thiết lập môi trường CUDA/BF16; thực hiện mask audit, lọc và chuẩn bị dữ liệu, train LoRA trên Qwen3-0.6B. Chạy benchmark base/adapted trên cùng dev task IDs, kiểm tra regression SQL, merge adapter, export và benchmark GGUF F16/Q8_0/Q4_K_M.
+- Đóng góp: 100%
